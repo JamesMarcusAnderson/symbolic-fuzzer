@@ -89,8 +89,8 @@ static const uint32_t sg_blob_riscv_deep[] = {
     0x14860613u, /* ADDI x12, x12, 0x148     ; 0x4B434148 */
     0x00C59C63u, /* BNE  x11, x12, HALT */
     0x00C54583u, /* LBU  x11, 12(x10)        ; input[12] */
-    0x04200613u, /* ADDI x12, x0, 0x42 */
-    0x00C59663u, /* BNE  x11, x12, HALT */
+    0x04200713u, /* ADDI x14, x0, 0x42 */
+    0x00E59663u, /* BNE  x11, x14, HALT */
     0xDEAD06B7u, /* LUI  x13, 0xDEAD0 */
     0x0006A023u, /* SW   x0, 0(x13)          ; crash */
     0x00000073u, /* ECALL                    ; HALT */
