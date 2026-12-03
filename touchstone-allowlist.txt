@@ -1,0 +1,4 @@
+# Touchstone allowlist: interface names the code must speak, with reasons.
+# One entry per line: the name, then the reason it must stay. Entries
+# without a reason are ignored.
+arm ARM is a processor architecture the emulator targets (ARMv7-M Thumb); the identifier names the target architecture, not another project.

@@ -11,7 +11,7 @@ Plugs into FirmwareScope: link `libsigil.a` and call `sg_fuzz_run()`.
 ## What it does
 
 Concolic execution. Each run executes the firmware concretely while
-tracking symbolic expressions for values derived from the input bytes.
+tracking symbolic expressions for values computed from the input bytes.
 Every branch records a path constraint (expression, relation, taken or
 not). The fuzzer flips constraints deepest-first — solving for an input
 that takes the branch the run did *not* take — and mutates inputs
