@@ -1,7 +1,7 @@
 /* sg_crc32.h — CRC-32 (IEEE 802.3, reflected, poly 0xEDB88320).
  *
- * Written from the CRC definition, not copied from any table or library:
- * the table is generated at startup from the polynomial. Used by the test
+ * Table generated at startup from the CRC-32 definition (IEEE 802.3
+ * polynomial). Used by the test
  * blobs (to embed the target checksum) and by the tests (to verify a solved
  * input really does produce the target CRC).
  */

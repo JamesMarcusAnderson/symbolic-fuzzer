@@ -622,6 +622,19 @@ static bool sg_solve_linear(const sg_constraint_t *cons, size_t ncons,
 /* Top level                                                          */
 /* ------------------------------------------------------------------ */
 
+/* Free the working buffers of a failed solve and report failure.
+ * Any pointer may be NULL (not yet allocated, or already released);
+ * free(NULL) is a no-op. */
+static uint8_t *sg_solve_fail(size_t *pending, uint8_t *in, bool *fixed,
+                              sg_constraint_t *eff)
+{
+    free(pending);
+    free(in);
+    free(fixed);
+    free(eff);
+    return NULL;
+}
+
 uint8_t *sg_solve(const sg_constraint_t *cons, size_t ncons, int flip_idx,
                   const uint8_t *base_input, size_t input_len,
                   struct sg_mem *mem, sg_arena_t *arena)
@@ -649,10 +662,7 @@ uint8_t *sg_solve(const sg_constraint_t *cons, size_t ncons, int flip_idx,
     uint8_t *in = malloc(input_len);
     bool *fixed = calloc(input_len, 1);
     if (!in || !fixed) {
-        free(in);
-        free(fixed);
-        free(eff);
-        return NULL;
+        return sg_solve_fail(NULL, in, fixed, eff);
     }
     memcpy(in, base_input, input_len);
     sg_assign_t a = { .in = in, .fixed = fixed, .len = input_len };
@@ -663,10 +673,7 @@ uint8_t *sg_solve(const sg_constraint_t *cons, size_t ncons, int flip_idx,
     size_t *pending = malloc(ncons * sizeof(size_t));
     size_t npending = 0;
     if (!pending) {
-        free(in);
-        free(fixed);
-        free(eff);
-        return NULL;
+        return sg_solve_fail(NULL, in, fixed, eff);
     }
     for (size_t i = 0; i < ncons; i++) {
         if (sg_constraint_holds(&eff[i], true, mem, in, input_len))
@@ -701,11 +708,7 @@ uint8_t *sg_solve(const sg_constraint_t *cons, size_t ncons, int flip_idx,
     if (npending > 0) {
         sg_constraint_t *left = malloc(npending * sizeof(sg_constraint_t));
         if (!left) {
-            free(pending);
-            free(in);
-            free(fixed);
-            free(eff);
-            return NULL;
+            return sg_solve_fail(pending, in, fixed, eff);
         }
         size_t nleft = 0;
         for (size_t i = 0; i < npending; i++) {
@@ -717,22 +720,14 @@ uint8_t *sg_solve(const sg_constraint_t *cons, size_t ncons, int flip_idx,
             ok = sg_solve_linear(left, nleft, &a, mem, arena);
         free(left);
         if (!ok) {
-            free(pending);
-            free(in);
-            free(fixed);
-            free(eff);
-            return NULL;
+            return sg_solve_fail(pending, in, fixed, eff);
         }
         /* Non-EQ leftovers must hold after the linear stage; if one
          * does not, the solve fails. */
         for (size_t i = 0; i < npending; i++) {
             if (eff[pending[i]].rel != SG_REL_EQ &&
                 !sg_constraint_holds(&eff[pending[i]], true, mem, in, input_len)) {
-                free(pending);
-                free(in);
-                free(fixed);
-                free(eff);
-                return NULL;
+                return sg_solve_fail(pending, in, fixed, eff);
             }
         }
     }
@@ -741,10 +736,7 @@ uint8_t *sg_solve(const sg_constraint_t *cons, size_t ncons, int flip_idx,
     /* Final verification: every effective constraint must hold. */
     for (size_t i = 0; i < ncons; i++) {
         if (!sg_constraint_holds(&eff[i], true, mem, in, input_len)) {
-            free(in);
-            free(fixed);
-            free(eff);
-            return NULL;
+            return sg_solve_fail(NULL, in, fixed, eff);
         }
     }
     free(fixed);
